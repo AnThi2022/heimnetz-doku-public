@@ -1,0 +1,19 @@
+# Geheimnisse und Daten niemals einchecken
+fritz-wake.conf
+*.passwort
+.passwort
+*.key
+*.pem
+id_*
+.env
+secrets/
+# Forumsdaten und Ergebnisse
+*.jsonl.gz
+*.db
+*.log
+# Editor / System
+*.bak
+*.swp
+.DS_Store
+.vscode/
+__pycache__/

@@ -1,0 +1,6 @@
+# Skripte müssen mit LF laufen, auch bei core.autocrlf=true (Windows).
+*.sh            text eol=lf
+*.py            text eol=lf
+scripts/wake    text eol=lf
+scripts/agent-* text eol=lf
+scripts/hooks/* text eol=lf

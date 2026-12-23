@@ -1,0 +1,5 @@
+# Vorlage für ~/.config/fritz-wake.conf (Rechte 600). Echte Werte nie einchecken.
+# Benutzer mit Recht "FRITZ!Box Einstellungen", auf beiden FritzBoxen gleich.
+FRITZ_HOST=ROUTER_A_IP   # nur Standard für wake <MAC> ohne Router-IP
+FRITZ_USER=
+FRITZ_PASS=

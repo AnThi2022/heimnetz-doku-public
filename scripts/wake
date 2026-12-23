@@ -1,0 +1,26 @@
+#!/bin/bash
+# Weckt einen Rechner über die FritzBox seines Standorts (TR-064), auch von einem anderen Standort aus.
+# Namen, MACs und Router-IPs unten anpassen.
+# Aufruf: wake server-a|llm|server-b|<MAC> [Router-IP]
+set -eu
+CONF="$HOME/.config/fritz-wake.conf"
+[ -r "$CONF" ] || { echo "Fehlt: $CONF" >&2; exit 1; }
+# shellcheck disable=SC1090
+. "$CONF"
+[ -n "${FRITZ_USER:-}" ] && [ -n "${FRITZ_PASS:-}" ] || { echo "FRITZ_USER/FRITZ_PASS in $CONF eintragen" >&2; exit 1; }
+case "${1:-}" in
+  server-a) MAC=AA:BB:CC:00:00:01; ROUTER=ROUTER_A_IP ;;  # Standort A
+  llm)      MAC=AA:BB:CC:00:00:02; ROUTER=ROUTER_A_IP ;;  # Standort A
+  server-b) MAC=AA:BB:CC:00:00:03; ROUTER=ROUTER_B_IP ;;  # Standort B
+  [0-9A-Fa-f][0-9A-Fa-f]:*:*:*:*:*) MAC="$1"; ROUTER="${2:-$FRITZ_HOST}" ;;
+  *) echo "Aufruf: wake server-a|llm|server-b|<MAC> [Router-IP]" >&2; exit 2 ;;
+esac
+BODY='<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:X_AVM-DE_WakeOnLANByMACAddress xmlns:u="urn:dslforum-org:service:Hosts:1"><NewMACAddress>'"$MAC"'</NewMACAddress></u:X_AVM-DE_WakeOnLANByMACAddress></s:Body></s:Envelope>'
+# Zugangsdaten über stdin, damit sie nicht in der Prozessliste stehen
+OUT=$(printf 'user = "%s:%s"\n' "$FRITZ_USER" "$FRITZ_PASS" | curl -s -m 15 -K - --anyauth \
+  -H 'Content-Type: text/xml; charset="utf-8"' \
+  -H 'SOAPACTION: "urn:dslforum-org:service:Hosts:1#X_AVM-DE_WakeOnLANByMACAddress"' \
+  -w '\nHTTP %{http_code}' -d "$BODY" "http://$ROUTER:49000/upnp/control/hosts")
+CODE=${OUT##*HTTP }
+if [ "$CODE" = 200 ]; then echo "Weckruf an $1 ($MAC) über $ROUTER gesendet."; else
+  echo "Fehler, HTTP $CODE" >&2; echo "$OUT" | grep -o '<errorDescription>[^<]*' | sed 's/<errorDescription>/FritzBox: /' >&2; exit 1; fi
