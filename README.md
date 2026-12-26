@@ -4,6 +4,7 @@
 
 - Rechner an beiden Standorten per Wake-on-LAN einschalten, auch über die Standortgrenze hinweg, über die TR-064-Schnittstelle der FritzBoxen.
 - Ein kleiner Python-Agent, der ein Ollama-Modell auf einem eigenen GPU-Server per HTTPS anspricht und Wartungsaufgaben per SSH erledigt.
+- Gleiche Härtung auf allen Rechnern: von außen nur SSH, auf dem LLM-Server zusätzlich der HTTPS-Port des Gateways.
 
 Echte Betriebsdaten (Adressen, MACs, Rechnernamen, Fingerabdrücke, Änderungsprotokoll) stehen in einem privaten Schwester-Repo.
 
@@ -12,6 +13,7 @@ Echte Betriebsdaten (Adressen, MACs, Rechnernamen, Fingerabdrücke, Änderungspr
 | [docs/01-architektur.md](docs/01-architektur.md) | Architekturskizzen (Mermaid) |
 | [docs/02-wake.md](docs/02-wake.md) | Wake-on-LAN über FritzBox TR-064 |
 | [docs/03-agent.md](docs/03-agent.md) | Agent mit lokalem LLM |
+| [docs/04-haertung.md](docs/04-haertung.md) | Härtung: von außen nur SSH, Fallstricke, Prüfbefehle |
 | [scripts/](scripts/) | `wake` und `agent.py` mit Platzhaltern |
 | [config/](config/) | Vorlage für die Zugangsdaten |
 

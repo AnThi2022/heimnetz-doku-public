@@ -37,7 +37,7 @@ Derselbe Code läuft auf mehreren Rechnern. Der lokale Rechner wird am Rechnerna
 
 - Ollama nur auf `127.0.0.1:11434` (`OLLAMA_HOST` im systemd-Override).
 - Caddy davor mit `tls internal` auf `:8443`, `reverse_proxy 127.0.0.1:11434` mit `header_up Host localhost:11434`.
-- firewalld: Port `8443/tcp` per Rich Rule nur aus den beiden Heimnetzen. Die Fedora-Standardfreigabe für hohe Ports entfernen.
+- firewalld: Port `8443/tcp` per Rich Rule nur aus den beiden Heimnetzen. Die Fedora-Standardfreigabe für hohe Ports entfernen, ebenso alle Dienste außer `ssh`. Gesamtbild: [04-haertung.md](04-haertung.md).
 - SELinux: Caddy darf nur `http_port_t`-Ports öffnen. 8443 gehört dazu, HTTP/3 über UDP nicht.
 - Clients brauchen das Caddy-Stammzertifikat (`/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`) in `/etc/pki/ca-trust/source/anchors/`, danach `update-ca-trust`.
 

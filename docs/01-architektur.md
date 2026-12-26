@@ -63,7 +63,7 @@ flowchart LR
         AB["server-b<br/>agent.py<br/>ohne Forum-Werkzeuge"]
     end
     subgraph L["llm"]
-        FW["firewalld<br/>8443/tcp nur aus NETZ_A und NETZ_B"]
+        FW["firewalld<br/>nur ssh, dazu 8443/tcp nur aus NETZ_A und NETZ_B"]
         CAD["Caddy :8443<br/>tls internal"]
         OLL["Ollama<br/>127.0.0.1:11434"]
         GPU["GPU"]
@@ -82,4 +82,33 @@ flowchart LR
     HC -- SSH --> HOSTS["Rechner im Heimnetz<br/>und Forum-Server"]
     HCMD -- SSH --> HOSTS
     WK -- "TR-064" --> FBS["FritzBoxen"]
+```
+## 4. Angriffsfläche nach der Härtung
+
+Auf allen Rechnern lauscht von außen nur sshd. Auf dem LLM-Server kommt Caddy auf 8443 dazu. Details und Prüfbefehle: [04-haertung.md](04-haertung.md).
+
+```mermaid
+flowchart LR
+    subgraph NETZE["NETZ_A und NETZ_B"]
+        CL["Clients<br/>notebook, server-a, server-b, Agent"]
+    end
+    subgraph H["gleiche Härtung auf allen Rechnern"]
+        FWH["firewalld<br/>nur Dienst ssh"]
+        SSH["sshd :22<br/>nur Schlüssel, ein Benutzer,<br/>MaxAuthTries 3"]
+        FWH --> SSH
+    end
+    subgraph N["nur llm"]
+        FWN["Rich Rules 8443/tcp<br/>nur aus NETZ_A und NETZ_B"]
+        CAD["Caddy :8443 (tls internal)"]
+        OLL["Ollama 127.0.0.1:11434"]
+        FWN --> CAD --> OLL
+    end
+    CL -- "22/tcp" --> FWH
+    CL -- "8443/tcp" --> FWN
+    subgraph AUS["abgeschaltet"]
+        X1["Avahi / mDNS, LLMNR"]
+        X2["cups"]
+        X3["IPv6, DHCPv6-Client"]
+        X4["Samba-Client, Portbereich 1025-65535"]
+    end
 ```
